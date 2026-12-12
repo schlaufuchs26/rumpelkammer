@@ -1,7 +1,7 @@
 {
-  "name": "frontend-template",
+  "name": "rumpelkammer",
   "version": "0.1.0",
-  "description": "Minimal Bun + TypeScript + React template for web projects",
+  "description": "Guess the household object from its catalogue description",
   "type": "module",
   "scripts": {
     "dev": "bun index.html",

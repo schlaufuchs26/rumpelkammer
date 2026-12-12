@@ -1,35 +1,220 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bun + TS Template</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦊</text></svg>">
-  <style>
-    :root {
-      --bg: #0d0d0d;
-      --surface: #1a1a1a;
-      --text: #e0e0e0;
-      --muted: #888;
-      --accent: #f0a040;
-    }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    #root {
-      text-align: center;
-    }
-  </style>
-</head>
-<body>
-  <div id="root"></div>
-  <script type="module" src="./frontend.tsx"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rumpelkammer; the attic inventory game</title>
+    <meta
+      name="description"
+      content="Eight household objects from around 1900, each described without its name. Guess what it was called, and learn what it did."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗄️</text></svg>"
+    />
+    <style>
+      :root {
+        --bg: #14110e;
+        --surface: #1f1b16;
+        --line: #332c24;
+        --text: #ece5db;
+        --muted: #a2958a;
+        --accent: #d99a4e;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, sans-serif;
+        line-height: 1.55;
+        min-height: 100vh;
+        padding: 2.5rem 1.25rem 3rem;
+        display: flex;
+        justify-content: center;
+      }
+      .app {
+        width: 100%;
+        max-width: 640px;
+      }
+      .masthead {
+        margin-bottom: 1.5rem;
+      }
+      h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 2rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+      .tagline {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 1.5rem;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 0.8rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+      }
+      .description {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.05rem;
+        margin-bottom: 1.1rem;
+      }
+      .rules {
+        list-style: none;
+        margin-bottom: 1.4rem;
+      }
+      .rules li {
+        color: var(--muted);
+        font-size: 0.9rem;
+        padding-left: 1rem;
+        position: relative;
+      }
+      .rules li::before {
+        content: "·";
+        position: absolute;
+        left: 0.2rem;
+      }
+      .hints {
+        margin-bottom: 1rem;
+      }
+      .hints dt {
+        color: var(--accent);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .hints dd {
+        font-size: 0.95rem;
+        margin-bottom: 0.5rem;
+      }
+      .guess label {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 0.4rem;
+      }
+      .row {
+        display: flex;
+        gap: 0.5rem;
+      }
+      input {
+        flex: 1;
+        background: #17130f;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: var(--text);
+        font: inherit;
+        padding: 0.6rem 0.75rem;
+      }
+      input:focus-visible,
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border-radius: 6px;
+        padding: 0.6rem 1.1rem;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--text);
+        transition: background 0.15s, color 0.15s;
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #1a1208;
+        font-weight: 600;
+      }
+      button.primary:hover {
+        background: #e8ab60;
+      }
+      button.ghost {
+        font-size: 0.82rem;
+        color: var(--muted);
+        padding: 0.4rem 0.7rem;
+      }
+      button.ghost:hover:not(:disabled) {
+        color: var(--text);
+        background: #17130f;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .feedback {
+        min-height: 1.5rem;
+        font-size: 0.9rem;
+        color: var(--accent);
+        margin: 0.6rem 0;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 0.9rem;
+      }
+      .replaced {
+        color: var(--muted);
+        font-size: 0.92rem;
+        margin-bottom: 1.3rem;
+      }
+      .replaced strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .verdict {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.15rem;
+        margin-bottom: 1.2rem;
+      }
+      .summary {
+        list-style: none;
+        margin-bottom: 1.4rem;
+      }
+      .summary li {
+        display: flex;
+        gap: 0.75rem;
+        padding: 0.35rem 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.92rem;
+      }
+      .summary .index {
+        color: var(--muted);
+        width: 1.2rem;
+      }
+      .summary .points {
+        margin-left: auto;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+      .summary .points.none {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./frontend.tsx"></script>
+  </body>
 </html>
