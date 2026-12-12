@@ -1,0 +1,55 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install
+      - run: bun run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Require a Pages site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 10); do
+            if gh api "repos/${{ github.repository }}/pages" > /dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::This repository has no GitHub Pages site, so there is nothing to deploy to. Create it with: gh api repos/${{ github.repository }}/pages -X POST -f build_type=workflow (the weekly prototype job does this in scripts/prototype_repo.py)."
+          exit 1
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
